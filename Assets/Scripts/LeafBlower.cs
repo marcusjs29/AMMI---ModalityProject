@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using Oculus.Haptics; // Meta XR Haptics SDK
 
 /// <summary>
 /// Leaf blower: while firing, plays an "air" effect + looping sound and shrinks
@@ -10,8 +11,10 @@ using UnityEngine;
 ///  1. Put this on the leaf blower object. Create an empty child at the nozzle
 ///     tip, with its blue (Z) axis pointing out of the nozzle, and assign it to "Nozzle".
 ///  2. Assign the water ParticleSystem(s) to "Water Systems".
-///  3. (Optional) Assign an "Air Fx" ParticleSystem (child of the nozzle) and an AudioSource.
-///  4. Hook up input: with XR Grab Interactable, use the "Activated" event -> StartBlowing()
+///  3. (Optional) Add your "air" particle object (child of the nozzle) to "Active While On",
+///     and assign an AudioClip (an AudioSource is added automatically).
+///  4. (Optional) Assign a Meta Haptic Clip; it loops on the chosen hand while blowing.
+///  5. Hook up input: with XR Grab Interactable, use the "Activated" event -> StartBlowing()
 ///     and the "Deactivated" event -> StopBlowing(). That gives you hold-to-spray.
 /// </summary>
 public class LeafBlower : MonoBehaviour
@@ -21,12 +24,18 @@ public class LeafBlower : MonoBehaviour
     public Transform nozzle;
     [Tooltip("Your comrade's water particle system(s).")]
     public ParticleSystem[] waterSystems;
-    [Tooltip("Optional visual 'air' particle system (set it to loop, not play on awake).")]
-    public ParticleSystem airFx;
-    [Tooltip("Optional looping hair-dryer sound.")]
-    public AudioSource blowerAudio;
+    [Tooltip("Looping hair-dryer sound. Just drop the clip here.")]
+    public AudioClip blowerClip;
+    [Tooltip("Looping haptic clip played on the controller while blowing.")]
+    public HapticClip hapticClip;
+    public Controller hapticHand = Controller.Right;
+    [Range(0f, 1f)] public float hapticAmplitude = 1f;
+    AudioSource blowerAudio; // created automatically from Blower Clip
+    HapticClipPlayer hapticPlayer;
 
     [Header("Cone")]
+    [Tooltip("Rotates the cone relative to the nozzle, in degrees (X = pitch, Y = yaw, Z = roll). 0,0,0 = straight out of the nozzle's +Z.")]
+    public Vector3 directionOffsetEuler = Vector3.zero;
     public float range = 3f;
     [Range(1f, 90f)] public float coneHalfAngle = 20f;
 
@@ -42,49 +51,108 @@ public class LeafBlower : MonoBehaviour
     public float audioFadeSpeed = 6f;
     public float maxVolume = 1f;
 
-    public bool IsBlowing { get; private set; }
+    [Header("State")]
+    [Tooltip("On/off. Tick it in the inspector to test without a controller. " +
+             "StartBlowing()/StopBlowing() set this too, so input and the checkbox stay in sync.")]
+    public bool isBlowing = false;
 
+    [Tooltip("These objects are enabled only while the blower is on (e.g. extra lights, an exhaust glow, a spinning fan).")]
+    public GameObject[] activeWhileOn;
+
+    bool appliedState = false;
     ParticleSystem.Particle[] buffer = new ParticleSystem.Particle[1024];
 
     // Hook these to your input / XR events -----------------------------------
-    public void StartBlowing()
+    public void StartBlowing() { isBlowing = true; }
+    public void StopBlowing() { isBlowing = false; }
+    public void SetBlowing(bool on) { isBlowing = on; }
+    // ------------------------------------------------------------------------
+
+    void Awake()
     {
-        IsBlowing = true;
-        if (airFx != null && !airFx.isPlaying) airFx.Play();
-        if (blowerAudio != null && !blowerAudio.isPlaying)
+        foreach (var go in activeWhileOn)
+            if (go != null) go.SetActive(isBlowing);
+
+        if (blowerClip != null)
         {
+            blowerAudio = gameObject.AddComponent<AudioSource>();
+            blowerAudio.spatialBlend = 1f; // 3D sound, comes from the blower
+            blowerAudio.clip = blowerClip;
             blowerAudio.loop = true;
+            blowerAudio.playOnAwake = false;
             blowerAudio.volume = 0f;
-            blowerAudio.Play();
+        }
+
+        if (hapticClip != null)
+        {
+            hapticPlayer = new HapticClipPlayer(hapticClip);
+            hapticPlayer.isLooping = true;
         }
     }
 
-    public void StopBlowing()
+    void OnDestroy()
     {
-        IsBlowing = false;
-        if (airFx != null) airFx.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+        if (hapticPlayer != null)
+        {
+            hapticPlayer.Dispose();
+            hapticPlayer = null;
+        }
     }
-    // ------------------------------------------------------------------------
 
     void Update()
     {
+        // Reacts to changes from code OR from ticking the checkbox in the inspector.
+        if (isBlowing != appliedState) ApplyState();
+
         UpdateAudio();
-        if (IsBlowing) ShrinkWaterInCone(Time.deltaTime);
+        if (isBlowing) ShrinkWaterInCone(Time.deltaTime);
+    }
+
+    void ApplyState()
+    {
+        appliedState = isBlowing;
+
+        foreach (var go in activeWhileOn)
+            if (go != null) go.SetActive(isBlowing);
+
+        if (isBlowing)
+        {
+            if (blowerAudio != null && !blowerAudio.isPlaying) blowerAudio.Play();
+            if (hapticPlayer != null)
+            {
+                hapticPlayer.amplitude = hapticAmplitude;
+                hapticPlayer.Play(hapticHand);
+            }
+        }
+        else
+        {
+            if (hapticPlayer != null) hapticPlayer.Stop();
+        }
+    }
+
+    void OnDisable()
+    {
+        // If the blower object is disabled mid-blow, make sure everything shuts off cleanly.
+        if (appliedState)
+        {
+            isBlowing = false;
+            ApplyState();
+        }
     }
 
     void UpdateAudio()
     {
         if (blowerAudio == null) return;
-        float target = IsBlowing ? maxVolume : 0f;
+        float target = isBlowing ? maxVolume : 0f;
         blowerAudio.volume = Mathf.MoveTowards(blowerAudio.volume, target, audioFadeSpeed * Time.deltaTime);
-        if (!IsBlowing && blowerAudio.isPlaying && blowerAudio.volume <= 0f) blowerAudio.Stop();
+        if (!isBlowing && blowerAudio.isPlaying && blowerAudio.volume <= 0f) blowerAudio.Stop();
     }
 
     void ShrinkWaterInCone(float dt)
     {
         Transform n = nozzle != null ? nozzle : transform;
         Vector3 origin = n.position;
-        Vector3 dir = n.forward;
+        Vector3 dir = ConeRotation(n) * Vector3.forward;
         float cosHalf = Mathf.Cos(coneHalfAngle * Mathf.Deg2Rad);
         float rangeSqr = range * range;
 
@@ -137,14 +205,24 @@ public class LeafBlower : MonoBehaviour
         }
     }
 
+    Quaternion ConeRotation(Transform n)
+    {
+        return n.rotation * Quaternion.Euler(directionOffsetEuler);
+    }
+
     void OnDrawGizmosSelected()
     {
         Transform n = nozzle != null ? nozzle : transform;
+        Quaternion rot = ConeRotation(n);
+        Vector3 fwd = rot * Vector3.forward;
+        Vector3 up = rot * Vector3.up;
+        Vector3 right = rot * Vector3.right;
+
         Gizmos.color = Color.cyan;
         float r = Mathf.Tan(coneHalfAngle * Mathf.Deg2Rad) * range;
-        Vector3 end = n.position + n.forward * range;
+        Vector3 end = n.position + fwd * range;
         Gizmos.DrawLine(n.position, end);
-        foreach (Vector3 d in new[] { n.up, -n.up, n.right, -n.right })
+        foreach (Vector3 d in new[] { up, -up, right, -right })
             Gizmos.DrawLine(n.position, end + d * r);
     }
 }
