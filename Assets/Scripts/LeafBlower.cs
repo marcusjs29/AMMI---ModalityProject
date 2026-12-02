@@ -1,21 +1,8 @@
-using System.Collections.Generic;
 using UnityEngine;
-using Oculus.Haptics; // Meta XR Haptics SDK
 
 /// <summary>
-/// Leaf blower: while firing, plays an "air" effect + looping sound and shrinks
-/// any water particles inside a cone in front of the nozzle. Particles that
-/// shrink below a threshold are killed.
-///
-/// Setup:
-///  1. Put this on the leaf blower object. Create an empty child at the nozzle
-///     tip, with its blue (Z) axis pointing out of the nozzle, and assign it to "Nozzle".
-///  2. Assign the water ParticleSystem(s) to "Water Systems".
-///  3. (Optional) Add your "air" particle object (child of the nozzle) to "Active While On",
-///     and assign an AudioClip (an AudioSource is added automatically).
-///  4. (Optional) Assign a Meta Haptic Clip; it loops on the chosen hand while blowing.
-///  5. Hook up input: with XR Grab Interactable, use the "Activated" event -> StartBlowing()
-///     and the "Deactivated" event -> StopBlowing(). That gives you hold-to-spray.
+/// Leaf blower: while firing, enables "Active While On" objects, starts looping
+/// audio + haptics via HapticAudioFeedback, and shrinks water particles inside a cone.
 /// </summary>
 public class LeafBlower : MonoBehaviour
 {
@@ -24,14 +11,8 @@ public class LeafBlower : MonoBehaviour
     public Transform nozzle;
     [Tooltip("Your comrade's water particle system(s).")]
     public ParticleSystem[] waterSystems;
-    [Tooltip("Looping hair-dryer sound. Just drop the clip here.")]
-    public AudioClip blowerClip;
-    [Tooltip("Looping haptic clip played on the controller while blowing.")]
-    public HapticClip hapticClip;
-    public Controller hapticHand = Controller.Right;
-    [Range(0f, 1f)] public float hapticAmplitude = 1f;
-    AudioSource blowerAudio; // created automatically from Blower Clip
-    HapticClipPlayer hapticPlayer;
+    [Tooltip("Handles looping sound and haptics while blowing.")]
+    public HapticAudioFeedback feedback;
 
     [Header("Cone")]
     [Tooltip("Rotates the cone relative to the nozzle, in degrees (X = pitch, Y = yaw, Z = roll). 0,0,0 = straight out of the nozzle's +Z.")]
@@ -46,10 +27,6 @@ public class LeafBlower : MonoBehaviour
     public float killThreshold = 0.005f;
     [Tooltip("Shrink is weaker at the far end of the cone. 0 = uniform, 1 = fades to nothing at max range.")]
     [Range(0f, 1f)] public float distanceFalloff = 0.5f;
-
-    [Header("Audio")]
-    public float audioFadeSpeed = 6f;
-    public float maxVolume = 1f;
 
     [Header("State")]
     [Tooltip("On/off. Tick it in the inspector to test without a controller. " +
@@ -70,33 +47,11 @@ public class LeafBlower : MonoBehaviour
 
     void Awake()
     {
+        if (feedback == null)
+            feedback = GetComponent<HapticAudioFeedback>();
+
         foreach (var go in activeWhileOn)
             if (go != null) go.SetActive(isBlowing);
-
-        if (blowerClip != null)
-        {
-            blowerAudio = gameObject.AddComponent<AudioSource>();
-            blowerAudio.spatialBlend = 1f; // 3D sound, comes from the blower
-            blowerAudio.clip = blowerClip;
-            blowerAudio.loop = true;
-            blowerAudio.playOnAwake = false;
-            blowerAudio.volume = 0f;
-        }
-
-        if (hapticClip != null)
-        {
-            hapticPlayer = new HapticClipPlayer(hapticClip);
-            hapticPlayer.isLooping = true;
-        }
-    }
-
-    void OnDestroy()
-    {
-        if (hapticPlayer != null)
-        {
-            hapticPlayer.Dispose();
-            hapticPlayer = null;
-        }
     }
 
     void Update()
@@ -104,7 +59,6 @@ public class LeafBlower : MonoBehaviour
         // Reacts to changes from code OR from ticking the checkbox in the inspector.
         if (isBlowing != appliedState) ApplyState();
 
-        UpdateAudio();
         if (isBlowing) ShrinkWaterInCone(Time.deltaTime);
     }
 
@@ -115,19 +69,24 @@ public class LeafBlower : MonoBehaviour
         foreach (var go in activeWhileOn)
             if (go != null) go.SetActive(isBlowing);
 
+        if (feedback == null) return;
+
         if (isBlowing)
-        {
-            if (blowerAudio != null && !blowerAudio.isPlaying) blowerAudio.Play();
-            if (hapticPlayer != null)
-            {
-                hapticPlayer.amplitude = hapticAmplitude;
-                hapticPlayer.Play(hapticHand);
-            }
-        }
+            feedback.StartLoop(ResolveFeedbackHand());
         else
+            feedback.StopLoop();
+    }
+
+    HapticAudioFeedback.Hand ResolveFeedbackHand()
+    {
+        if (feedback == null) return HapticAudioFeedback.Hand.Right;
+        return feedback.hand switch
         {
-            if (hapticPlayer != null) hapticPlayer.Stop();
-        }
+            HapticAudioFeedback.HandMode.Left => HapticAudioFeedback.Hand.Left,
+            HapticAudioFeedback.HandMode.Right => HapticAudioFeedback.Hand.Right,
+            HapticAudioFeedback.HandMode.Both => HapticAudioFeedback.Hand.Both,
+            _ => feedback.LastHand
+        };
     }
 
     void OnDisable()
@@ -138,14 +97,6 @@ public class LeafBlower : MonoBehaviour
             isBlowing = false;
             ApplyState();
         }
-    }
-
-    void UpdateAudio()
-    {
-        if (blowerAudio == null) return;
-        float target = isBlowing ? maxVolume : 0f;
-        blowerAudio.volume = Mathf.MoveTowards(blowerAudio.volume, target, audioFadeSpeed * Time.deltaTime);
-        if (!isBlowing && blowerAudio.isPlaying && blowerAudio.volume <= 0f) blowerAudio.Stop();
     }
 
     void ShrinkWaterInCone(float dt)

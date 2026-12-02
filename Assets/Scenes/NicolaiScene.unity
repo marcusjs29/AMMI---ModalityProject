@@ -4425,7 +4425,7 @@ GameObject:
   - component: {fileID: 971229572}
   - component: {fileID: 971229574}
   - component: {fileID: 971229573}
-  m_Layer: 6
+  m_Layer: 0
   m_Name: Particle System
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -6814,7 +6814,7 @@ MonoBehaviour:
   leavesToCover: 1
   areaCenter: {x: 0, y: 0.25, z: 0}
   areaSize: {x: 1, y: 1.6, z: 1.6}
-  shrinkPerSecond: 0.05
+  shrinkPerSecond: 1.5
   killThreshold: 0.005
   isCovered: 0
 --- !u!1 &1113394487
@@ -6956,15 +6956,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8380157826906577798, guid: 6153d5897a9bcef4c90da25c8d1dd4ff, type: 3}
       propertyPath: m_Layer
-      value: 6
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -6733177361254619370, guid: 6153d5897a9bcef4c90da25c8d1dd4ff, type: 3}
       propertyPath: m_Layer
-      value: 6
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -5568371526223589888, guid: 6153d5897a9bcef4c90da25c8d1dd4ff, type: 3}
       propertyPath: m_Layer
-      value: 6
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 6153d5897a9bcef4c90da25c8d1dd4ff, type: 3}
       propertyPath: m_Name
@@ -6972,19 +6972,22 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 6153d5897a9bcef4c90da25c8d1dd4ff, type: 3}
       propertyPath: m_Layer
-      value: 6
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8513859187771203891, guid: 6153d5897a9bcef4c90da25c8d1dd4ff, type: 3}
       propertyPath: m_Layer
-      value: 6
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8700725330082129686, guid: 6153d5897a9bcef4c90da25c8d1dd4ff, type: 3}
       propertyPath: m_Layer
-      value: 6
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: 6153d5897a9bcef4c90da25c8d1dd4ff, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1213617243}
     - targetCorrespondingSourceObject: {fileID: 5666261585234168772, guid: 6153d5897a9bcef4c90da25c8d1dd4ff, type: 3}
       insertIndex: -1
       addedObject: {fileID: 971229572}
@@ -7001,6 +7004,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 6153d5897a9bcef4c90da25c8d1dd4ff, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1169531030}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 6153d5897a9bcef4c90da25c8d1dd4ff, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1169531032}
   m_SourcePrefab: {fileID: 100100000, guid: 6153d5897a9bcef4c90da25c8d1dd4ff, type: 3}
 --- !u!1 &1169531020 stripped
 GameObject:
@@ -7023,18 +7029,13 @@ MonoBehaviour:
   waterSystems:
   - {fileID: 2115561824}
   - {fileID: 455983726}
-  blowerClip: {fileID: 8300000, guid: 559511ef5869b0d4e959a87e01281450, type: 3}
-  hapticClip: {fileID: 2460798210113038985, guid: a3cd3077af1d1dc4d8fccd51fa47b28c, type: 3}
-  hapticHand: 1
-  hapticAmplitude: 1
+  feedback: {fileID: 0}
   directionOffsetEuler: {x: 0, y: 0, z: 0}
   range: 3
   coneHalfAngle: 40
   shrinkPerSecond: 10
   killThreshold: 0.005
   distanceFalloff: 0.5
-  audioFadeSpeed: 6
-  maxVolume: 1
   isBlowing: 0
   activeWhileOn:
   - {fileID: 971229571}
@@ -7153,7 +7154,7 @@ MonoBehaviour:
   m_StartingInteractionStrengthFilters: []
   m_AutoFindParentInteractableInHierarchy: 0
   m_ParentInteractableObject: {fileID: 0}
-  m_AttachTransform: {fileID: 0}
+  m_AttachTransform: {fileID: 1213617243}
   m_SecondaryAttachTransform: {fileID: 0}
   m_UseDynamicAttach: 0
   m_MatchAttachPosition: 1
@@ -7257,6 +7258,55 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 4.6962786, y: 1.184849, z: 1}
   m_Center: {x: 0.02147875, y: 0.15316965, z: 0}
+--- !u!4 &1169531031 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 6153d5897a9bcef4c90da25c8d1dd4ff, type: 3}
+  m_PrefabInstance: {fileID: 1169531019}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1169531032
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1169531020}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f68eae956e5fd474b8645143b10c2d64, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: HapticAudioFeedback::HapticAudioFeedback
+  hapticClip: {fileID: 2460798210113038985, guid: 4f1cde0693a1ff649a24f2477c234080, type: 3}
+  frequencyShift: 0
+  priority: 128
+  hapticStrength: 1
+  pulseAmplitude: 0.5
+  pulseDuration: 0.08
+  pulseFrequency: 0
+  sounds:
+  - {fileID: 8300000, guid: 559511ef5869b0d4e959a87e01281450, type: 3}
+  volume: 1
+  pitchVariation: 0.05
+  spatialSound: 1
+  audioSource: {fileID: 0}
+  onHoverEnter: 0
+  onHoverExit: 0
+  onSelectEnter: 1
+  onSelectExit: 0
+  onActivate: 0
+  onDeactivate: 0
+  onCollision: 0
+  whileHeld: 0
+  collisionOnlyWhileHeld: 1
+  impactSpeedRange: {x: 0.25, y: 2.5}
+  scaleWithSpeed: 0
+  speedRange: {x: 0.05, y: 1.5}
+  minLoopStrength: 0.2
+  hand: 0
+  defaultHand: 1
+  cooldown: 0.05
+  onPlayed:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1 &1196598224
 GameObject:
   m_ObjectHideFlags: 0
@@ -7334,6 +7384,37 @@ RectTransform:
   m_AnchoredPosition: {x: 2.86, y: -0.13}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!1 &1213617242
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1213617243}
+  m_Layer: 0
+  m_Name: AttachPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1213617243
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1213617242}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0.7071068, z: 0, w: 0.7071068}
+  m_LocalPosition: {x: -1.5, y: 0.5, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1169531031}
+  m_LocalEulerAnglesHint: {x: 0, y: 90, z: 0}
 --- !u!1001 &1373153106
 PrefabInstance:
   m_ObjectHideFlags: 0
