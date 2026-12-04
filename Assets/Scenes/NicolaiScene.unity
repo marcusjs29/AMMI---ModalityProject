@@ -569,7 +569,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f68eae956e5fd474b8645143b10c2d64, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HapticAudioFeedback::HapticAudioFeedback
-  hapticClip: {fileID: 2460798210113038985, guid: fd992fcb02f39c84e9ccc122534713bf, type: 3}
+  hapticClip: {fileID: 0}
   frequencyShift: 0
   priority: 128
   hapticStrength: 1
@@ -7423,6 +7423,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 1644703820982035308, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
+      propertyPath: m_EnableFarCasting
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2100502279935181459, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 2243020122175513880, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
       propertyPath: m_SizeDelta.x
       value: 0
@@ -7522,6 +7530,14 @@ PrefabInstance:
     - target: {fileID: 2243020123108092049, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
       propertyPath: m_SizeDelta.y
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3359539261843778952, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
+      propertyPath: m_EnableFarCasting
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3359539261843778952, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
+      propertyPath: m_EnableNearCasting
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 4295892835532738850, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
       propertyPath: m_ExcludeLayers.m_Bits
@@ -9455,9 +9471,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f68eae956e5fd474b8645143b10c2d64, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HapticAudioFeedback::HapticAudioFeedback
-  hapticClip: {fileID: 2460798210113038985, guid: fd992fcb02f39c84e9ccc122534713bf, type: 3}
+  hapticClip: {fileID: 0}
   frequencyShift: 0
-  priority: 128
+  priority: 8
   hapticStrength: 1
   pulseAmplitude: 0.5
   pulseDuration: 0.08
