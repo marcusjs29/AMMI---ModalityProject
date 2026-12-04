@@ -7275,22 +7275,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f68eae956e5fd474b8645143b10c2d64, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HapticAudioFeedback::HapticAudioFeedback
-  hapticClip: {fileID: 2460798210113038985, guid: 4f1cde0693a1ff649a24f2477c234080, type: 3}
+  hapticClip: {fileID: 0}
   frequencyShift: 0
-  priority: 128
+  priority: 0
   hapticStrength: 1
-  pulseAmplitude: 0.5
-  pulseDuration: 0.08
+  pulseAmplitude: 0.733
+  pulseDuration: 0.1
   pulseFrequency: 0
   sounds:
-  - {fileID: 8300000, guid: 559511ef5869b0d4e959a87e01281450, type: 3}
+  - {fileID: 8300000, guid: 2e03915f91da7d544874a52da33ecb30, type: 3}
   volume: 1
   pitchVariation: 0.05
   spatialSound: 1
   audioSource: {fileID: 0}
   onHoverEnter: 0
   onHoverExit: 0
-  onSelectEnter: 1
+  onSelectEnter: 0
   onSelectExit: 0
   onActivate: 0
   onDeactivate: 0
